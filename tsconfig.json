@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "esModuleInterop": true,
+    "allowJs": true,
+    "noEmit": true,
+    // "ignoreDeprecations": "6.0",
+    "types": ["@types/node", "@nuxt/types"],
+    // "baseUrl": ".",
+    "paths": { "~/*": ["./*"], "@/*": ["./*"] }
+  },
+  "exclude": ["node_modules", ".nuxt", "dist"],
+  "include": ["types/**/*.d.ts", "**/*.ts", "**/*.vue"]
+}

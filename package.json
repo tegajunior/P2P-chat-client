@@ -1,0 +1,25 @@
+{
+  "name": "p2p-chat-frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "nuxt",
+    "build": "nuxt build",
+    "start": "nuxt start"
+  },
+  "dependencies": {
+    "@feathersjs/authentication-client": "^5.0.35",
+    "@feathersjs/feathers": "^5.0.35",
+    "@feathersjs/socketio-client": "^5.0.35",
+    "axios": "^1.12.2",
+    "nuxt": "^2.17.0",
+    "socket.io-client": "^4.8.1"
+  },
+  "devDependencies": {
+    "@nuxt/types": "^2.18.1",
+    "@nuxt/typescript-build": "^3.0.2",
+    "@nuxtjs/eslint-config-typescript": "^12.1.0",
+    "@nuxtjs/tailwindcss": "^6.14.0",
+    "@types/node": "^24.9.1",
+    "typescript": "^5.9.3"
+  }
+}
