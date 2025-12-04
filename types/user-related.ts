@@ -4,4 +4,5 @@ export interface ChatUser {
   lastName: string
   phoneNumber: string
   email: string
+  avatar?: string
 }

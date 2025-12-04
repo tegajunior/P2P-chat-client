@@ -4,7 +4,7 @@ import socketio from '@feathersjs/socketio-client'
 import io from 'socket.io-client'
 import auth, { AuthenticationClient } from '@feathersjs/authentication-client'
 
-const API_URL = process.env.SOCKET_URL
+const API_URL = process.env.SOCKET_URL || 'http://localhost:4000'
 
 // 👇 Extend Feathers app type to include authentication methods
 export type FeathersApp = Application & AuthenticationClient

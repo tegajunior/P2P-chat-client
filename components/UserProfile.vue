@@ -11,7 +11,7 @@
     <!-- Profile picture -->
     <div class="mx-auto w-[135px] h-[135px] mt-6">
       <img
-        src="../assets/images/userProfile.png"
+        :src="user?.avatar || '../assets/images/userProfile.png'"
         alt="avatar"
         class="w-[135px] h-[135px] rounded-full object-cover"
       />

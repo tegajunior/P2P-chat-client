@@ -77,6 +77,7 @@
   import Vue from 'vue'
   import Input from '../components/UI/Input.vue'
   import feathersClient from '../plugins/feathers'
+  import { generateRandomAvatar } from '../utils/avatar'
 
   export default Vue.extend({
     components: { Input },
@@ -111,6 +112,11 @@
 
           // Use the Feathers client directly instead of Axios
           const res = await feathersClient.service('users').create(this.form)
+
+          // Generate and store avatar for new user
+          if (res) {
+            res.avatar = generateRandomAvatar()
+          }
 
           this.message = `${res.email} registered successfully`
 

@@ -59,6 +59,7 @@
   import Vue from 'vue'
   import Input from '../components/UI/Input.vue'
   import feathersClient, { socket } from '../plugins/feathers'
+  import { generateRandomAvatar } from '../utils/avatar'
 
   export default Vue.extend({
     components: { Input },
@@ -97,6 +98,9 @@
           // Extract user info and save locally
           const user = res.user
           if (!user) throw new Error('No user returned from server.')
+
+          // Generate a fresh random avatar on every login
+          user.avatar = generateRandomAvatar()
 
           localStorage.setItem('user', JSON.stringify(user))
 
