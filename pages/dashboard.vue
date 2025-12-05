@@ -241,7 +241,7 @@
           sessionStorage.removeItem('activeChats')
           socket.disconnect()
           console.log('👋 Logged out successfully')
-          this.$router.push('/login')
+          this.$router.replace('/login')
         } catch (err) {
           console.error('❌ Logout failed:', err)
         }

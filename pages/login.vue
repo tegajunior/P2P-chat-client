@@ -110,7 +110,7 @@
 
           // Success redirect
           this.message = 'Login successful!'
-          this.$router.push('/dashboard')
+          this.$router.replace('/dashboard')
         } catch (err: any) {
           console.error('Login failed:', err)
           this.error = 'Invalid email or password.'
