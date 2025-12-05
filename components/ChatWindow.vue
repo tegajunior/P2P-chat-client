@@ -129,13 +129,13 @@
     <!-- Chat window -->
     <div
       v-else
-      class="flex flex-col flex-1 bg-[#F6F6F6] overflow-hidden"
+      class="flex flex-col flex-1 bg-[#F6F6F6] overflow-hidden relative"
     >
       <!-- Messages -->
       <div
         ref="messageContainer"
-        class="flex-1 overflow-y-auto px-4 pt-4 pb-24 bg-gray-50 space-y-3"
-        style="padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))"
+        class="flex-1 overflow-y-auto px-4 pt-4 bg-gray-50 space-y-3"
+        style="padding-bottom: calc(5.5rem + env(safe-area-inset-bottom))"
       >
         <MessageBubble
           v-for="(m, i) in sortedThread"
@@ -149,16 +149,17 @@
 
       <!-- Input (fixed at bottom) -->
       <div
-        class="sticky bottom-0 left-0 right-0 bg-gray-50 px-3 pt-3 pb-4"
-        style="padding-bottom: calc(env(safe-area-inset-bottom))"
+        class="fixed md:sticky bottom-0 left-0 right-0 bg-gray-50 px-3 pt-3 pb-4 border-t border-gray-200 md:border-t-0"
+        style="padding-bottom: calc(1rem + env(safe-area-inset-bottom))"
       >
         <div class="relative max-w-4xl mx-auto">
           <input
+            ref="messageInput"
             v-model="draft"
             type="text"
             aria-label="Message input"
             placeholder="Message"
-            class="w-full rounded-[14px] py-3 pr-12 pl-4 border border-gray-200 outline-none focus:ring-0 bg-white text-sm"
+            class="w-full rounded-[14px] py-3 pr-12 pl-4 border border-gray-200 outline-none focus:ring-2 focus:ring-blue-400 bg-white text-sm"
             @keyup.enter="send"
           />
           <button
@@ -232,6 +233,18 @@
 
       socket.on('dm:ack', this.onAck as any)
       socket.on('dm:receive', this.chatOnReceive as any)
+    },
+    watch: {
+      activeUser(newUser) {
+        if (newUser) {
+          // Scroll to bottom when user is selected
+          this.$nextTick(() => {
+            this.scrollToBottom(false)
+            // Focus input on mobile when user is selected
+            this.focusInput()
+          })
+        }
+      },
     },
     beforeDestroy() {
       socket.off('dm:ack', this.onAck as any)
@@ -325,6 +338,14 @@
         })
       },
 
+      focusInput() {
+        const input = this.$refs.messageInput as HTMLInputElement
+        if (input && window.innerWidth < 768) {
+          // Only focus on mobile to avoid keyboard popup on desktop
+          input.focus()
+        }
+      },
+
       onAck({ clientId }: { clientId?: string }) {
         if (!clientId || !this.activeUser) return
         const peerId = String(this.activeUser._id)
@@ -353,10 +374,12 @@
         const next = [...(this.inbox[to] || []), optimistic]
         this.$set(this.inbox, to, next)
 
-        // Clear input + scroll
+        // Clear input + scroll + focus
         this.draft = ''
-        // this.$nextTick(this.scrollToBottom)
         this.scrollToBottom()
+        this.$nextTick(() => {
+          this.focusInput()
+        })
 
         // Bump sidebar preview immediately on sender side
         this.$emit('preview', { to, text, peerInfo: this.currentUser })
