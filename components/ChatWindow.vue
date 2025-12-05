@@ -1,5 +1,18 @@
 <template>
   <div class="flex flex-col h-full">
+    <!-- Profile modal -->
+    <div
+      v-if="showProfile"
+      class="fixed inset-0 bg-black bg-opacity-40 z-50 flex items-center justify-center"
+    >
+      <div class="bg-white rounded-md w-96 shadow-lg">
+        <UserProfile
+          :userProp="currentUserProfile || activeUser"
+          @close="showProfile = false"
+          @logout="logoutFromProfile"
+        />
+      </div>
+    </div>
     <!-- Header -->
     <div class="flex items-center">
       <button
@@ -23,42 +36,85 @@
         </svg>
       </button>
 
-      <!-- For Mobile a user can logout from here -->
+      <!-- Mobile: User info header (no menu button) -->
       <div
-        class="flex md:hidden items-center p-4 border-gray-200 justify-between w-full"
+        class="flex md:hidden items-center p-3 border-gray-200 justify-between w-full"
       >
         <div class="flex items-center">
           <img
-            src="../assets/images/userProfile.png"
-            class="w-10 h-10 rounded-full mr-3"
+            v-if="activeUser?.avatar"
+            :src="activeUser?.avatar"
+            class="w-10 h-10 rounded-full mr-3 object-cover"
           />
-          <h2 class="font-semibold text-gray-800 truncate max-w-[120px]">
+          <div
+            v-else
+            class="w-10 h-10 rounded-full bg-[#6E80A4] flex items-center justify-center text-white font-medium mr-3"
+          >
+            {{ activeUser?.firstName.charAt(0).toUpperCase()
+            }}{{ activeUser?.lastName.charAt(0).toUpperCase() }}
+          </div>
+          <h2
+            class="font-semibold text-gray-800 truncate max-w-[140px] text-sm"
+          >
             {{ `${activeUser?.firstName} ${activeUser?.lastName}` }}
           </h2>
         </div>
-
-        <BaseButton
-          variant="danger"
-          size="sm"
-          @click="logout"
-          class="text-xs"
-        >
-          Logout
-        </BaseButton>
       </div>
 
       <!-- Desktop Header -->
       <div
-        class="hidden md:flex items-center p-4 pt-6 border-gray-200 cursor-pointer w-full"
-        @click="$emit('open')"
+        class="hidden md:flex items-center p-4 pt-6 border-gray-200 justify-between w-full"
       >
-        <img
-          src="../assets/images/userProfile.png"
-          class="w-10 h-10 rounded-full mr-3"
-        />
-        <h2 class="font-semibold text-gray-800 truncate">
-          {{ `${currentUser?.firstName} ${currentUser?.lastName}` }}
-        </h2>
+        <!-- Selected user info or placeholder -->
+        <div
+          v-if="activeUser"
+          class="flex items-center cursor-pointer hover:opacity-80 transition"
+          @click="openSelectedUserProfile"
+        >
+          <img
+            v-if="activeUser.avatar"
+            :src="activeUser.avatar"
+            class="w-10 h-10 rounded-full mr-3 object-cover"
+          />
+          <div
+            v-else
+            class="w-10 h-10 rounded-full bg-[#6E80A4] flex items-center justify-center text-white font-medium mr-3"
+          >
+            {{ activeUser.firstName.charAt(0).toUpperCase()
+            }}{{ activeUser.lastName.charAt(0).toUpperCase() }}
+          </div>
+          <h2 class="font-semibold text-gray-800 truncate">
+            {{ `${activeUser.firstName} ${activeUser.lastName}` }}
+          </h2>
+        </div>
+
+        <div
+          v-else
+          class="text-gray-400 text-sm"
+        >
+          Selected user will appear here
+        </div>
+
+        <!-- Action buttons on Desktop -->
+        <div class="flex gap-2 ml-4">
+          <BaseButton
+            variant="primary"
+            size="sm"
+            @click="viewMyProfile"
+            class="text-xs"
+          >
+            View my profile
+          </BaseButton>
+
+          <BaseButton
+            variant="danger"
+            size="sm"
+            @click="logout"
+            class="text-xs"
+          >
+            Logout
+          </BaseButton>
+        </div>
       </div>
     </div>
 
@@ -78,7 +134,8 @@
       <!-- Messages -->
       <div
         ref="messageContainer"
-        class="flex-1 overflow-y-auto px-6 pt-4 pb-12 bg-gray-50 space-y-3"
+        class="flex-1 overflow-y-auto px-4 pt-4 pb-24 bg-gray-50 space-y-3"
+        style="padding-bottom: calc(4.5rem + env(safe-area-inset-bottom))"
       >
         <MessageBubble
           v-for="(m, i) in sortedThread"
@@ -91,23 +148,28 @@
       </div>
 
       <!-- Input (fixed at bottom) -->
-      <div class="sticky bottom-0 left-0 right-0 bg-gray-50 px-3 py-3">
-        <div class="relative">
+      <div
+        class="sticky bottom-0 left-0 right-0 bg-gray-50 px-3 pt-3 pb-4"
+        style="padding-bottom: calc(env(safe-area-inset-bottom))"
+      >
+        <div class="relative max-w-4xl mx-auto">
           <input
             v-model="draft"
             type="text"
+            aria-label="Message input"
             placeholder="Message"
-            class="w-full rounded-[12px] py-3 pr-10 pl-4 border-none outline-none focus:ring-0 bg-white"
+            class="w-full rounded-[14px] py-3 pr-12 pl-4 border border-gray-200 outline-none focus:ring-0 bg-white text-sm"
             @keyup.enter="send"
           />
           <button
             @click="send"
-            class="absolute right-3 top-1/2 -translate-y-1/2 hover:scale-110 transition-transform"
+            class="absolute right-3 top-1/2 -translate-y-1/2 bg-[#3758F9] p-2 rounded-full text-white shadow-lg touch-manipulation"
+            aria-label="Send message"
           >
             <img
               src="../assets/images/sendIcon.png"
               alt="Send"
-              class="w-6 h-6"
+              class="w-5 h-5"
             />
           </button>
         </div>
@@ -121,6 +183,7 @@
   import Input from './UI/Input.vue'
   import MessageBubble from './MessageBubble.vue'
   import BaseButton from './UI/BaseButton.vue'
+  import UserProfile from './UserProfile.vue'
   import { socket } from '../plugins/feathers'
   import { ChatUser } from '../types/user-related'
 
@@ -135,13 +198,15 @@
   }
 
   export default Vue.extend({
-    components: { Input, MessageBubble, BaseButton },
+    components: { Input, MessageBubble, BaseButton, UserProfile },
     props: {
       activeUser: { type: Object as () => ChatUser | null, default: null },
     },
     data() {
       return {
         currentUser: null as ChatUser | null,
+        currentUserProfile: null as ChatUser | null,
+        showProfile: false,
         draft: '',
         inbox: {} as Record<string, DM[]>, // peerId → messages
       }
@@ -174,6 +239,24 @@
     },
     methods: {
       logout() {
+        this.$emit('logout')
+      },
+      openProfile() {
+        this.showProfile = true
+      },
+      viewMyProfile() {
+        // Show profile modal with current user's profile
+        ;(this as any).currentUserProfile = this.currentUser
+        this.showProfile = true
+      },
+      openSelectedUserProfile() {
+        // Show profile modal with selected user's profile
+        ;(this as any).currentUserProfile = null
+        this.showProfile = true
+      },
+      logoutFromProfile() {
+        // Close modal then emit logout so parent handles it
+        this.showProfile = false
         this.$emit('logout')
       },
       ensurePeer(peerId: string): void {

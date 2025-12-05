@@ -2,7 +2,7 @@
   <div :class="['flex', isOwn ? 'justify-end' : 'justify-start']">
     <div
       :class="[
-        'max-w-xs px-4 py-2 rounded-lg shadow text-sm relative',
+        'max-w-[70%] md:max-w-xs px-4 py-3 rounded-lg shadow text-sm relative',
         isOwn
           ? 'bg-[#DEE9FF] text-gray-800 rounded-br-none'
           : 'bg-white text-gray-800 rounded-bl-none',

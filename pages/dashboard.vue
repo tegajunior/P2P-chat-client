@@ -19,6 +19,8 @@
         :presence="presence"
         :recents="recents"
         @chat-selected="handleChatSelect"
+        @view-my-profile="viewMyProfileFromMenu"
+        @logout-from-menu="logout"
       />
 
       <!-- Chat window -->
@@ -40,13 +42,22 @@
       />
 
       <!-- Optional: User profile panel -->
-      <UserProfile
-        class="w-1/4 border-l border-gray-200"
-        :user="activeUser"
-        v-if="showUserProfile"
-        @close="toggleShowProfile"
-        @logout="logout"
-      />
+      <transition
+        enter-active-class="profile-slide-in"
+        leave-active-class="profile-slide-out"
+        enter-class="translate-x-full opacity-0"
+        enter-to-class="translate-x-0 opacity-100"
+        leave-class="translate-x-0 opacity-100"
+        leave-to-class="translate-x-full opacity-0"
+      >
+        <UserProfile
+          v-if="showUserProfile"
+          class="w-1/4 border-l border-gray-200"
+          :user="activeUser"
+          @close="toggleShowProfile"
+          @logout="logout"
+        />
+      </transition>
     </div>
   </div>
 </template>
@@ -65,6 +76,7 @@
     firstName?: string
     lastName?: string
     email?: string
+    avatar?: string
   }
   type DM = {
     from: string
@@ -239,6 +251,14 @@
         this.setActiveChat(user)
       },
 
+      viewMyProfileFromMenu() {
+        // Set the current user as active so profile can display their info
+        if (this.currentUser) {
+          this.activeUser = this.currentUser
+        }
+        this.showUserProfile = true
+      },
+
       toggleShowProfile() {
         this.showUserProfile = !this.showUserProfile
       },
@@ -269,6 +289,10 @@
 
         const idx = this.recents.findIndex((r) => r._id === user._id)
         if (idx !== -1) {
+          // Ensure avatar is preserved from the passed user object
+          if (user.avatar && !this.recents[idx].avatar) {
+            this.$set(this.recents[idx], 'avatar', user.avatar)
+          }
           this.activeUser = this.recents[idx]
           this.$set(this.recents[idx], 'unread', 0)
         }
@@ -287,3 +311,41 @@
     },
   })
 </script>
+
+<style scoped>
+  @keyframes profileSlideIn {
+    0% {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    70% {
+      transform: translateX(-12px);
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes profileSlideOut {
+    0% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    30% {
+      transform: translateX(-12px);
+    }
+    100% {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+  }
+
+  .profile-slide-in {
+    animation: profileSlideIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+
+  .profile-slide-out {
+    animation: profileSlideOut 0.2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+</style>

@@ -4,7 +4,7 @@
   >
     <div class="flex items-center justify-center mb-6">
       <img
-        src="../assets/images/logo.png"
+        src="../assets/images/chat-app-logo.png"
         alt="logo"
         class="w-50 h-50"
       />
