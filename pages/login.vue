@@ -1,62 +1,62 @@
 <template>
-  <div
-    class="bg-white rounded-md absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 shadow-md p-8 w-80 max-w-md"
-  >
-    <div class="flex items-center justify-center mb-6">
-      <img
-        src="../assets/images/chat-app-logo.png"
-        alt="logo"
-        class="w-50 h-50"
-      />
-    </div>
-
-    <form @submit.prevent="login">
-      <Input
-        v-model="form.email"
-        type="email"
-        placeholder="Email"
-        required
-      />
-      <Input
-        v-model="form.password"
-        type="password"
-        placeholder="Password"
-        required
-      />
-
-      <button
-        type="submit"
-        :disabled="isLoading"
-        class="w-full bg-[#6E80A4] hover:bg-[#5B6B8A] disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-2 rounded transition flex items-center justify-center gap-2"
-      >
-        <Spinner
-          v-if="isLoading"
-          color="white"
+  <div class="min-h-screen flex items-center justify-center p-4 bg-gray-50">
+    <div class="bg-white rounded-md shadow-md p-8 w-full max-w-md">
+      <div class="flex items-center justify-center mb-6">
+        <img
+          src="../assets/images/chat-app-logo.png"
+          alt="logo"
+          class="w-50 h-50"
         />
-        <span>{{ isLoading ? 'Logging in...' : 'Login' }}</span>
-      </button>
-    </form>
+      </div>
 
-    <p
-      v-if="message"
-      class="text-center text-sm mt-3 text-green-700"
-    >
-      {{ message }}
-    </p>
-    <p
-      v-if="error"
-      class="text-center text-sm mt-3 text-red-600"
-    >
-      {{ error }}
-    </p>
-    <p class="text-center text-sm mt-4 text-gray-700">
-      Don’t have an account?
-      <NuxtLink
-        to="/"
-        class="text-[#6E80A4] hover:underline"
-        >Sign up</NuxtLink
+      <form @submit.prevent="login">
+        <Input
+          v-model="form.email"
+          type="email"
+          placeholder="Email"
+          required
+        />
+        <Input
+          v-model="form.password"
+          type="password"
+          placeholder="Password"
+          required
+        />
+
+        <button
+          type="submit"
+          :disabled="isLoading"
+          class="w-full bg-[#6E80A4] hover:bg-[#5B6B8A] disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-2 rounded transition flex items-center justify-center gap-2"
+        >
+          <Spinner
+            v-if="isLoading"
+            color="white"
+          />
+          <span>{{ isLoading ? 'Logging in...' : 'Login' }}</span>
+        </button>
+      </form>
+
+      <p
+        v-if="message"
+        class="text-center text-sm mt-3 text-green-700"
       >
-    </p>
+        {{ message }}
+      </p>
+      <p
+        v-if="error"
+        class="text-center text-sm mt-3 text-red-600"
+      >
+        {{ error }}
+      </p>
+      <p class="text-center text-sm mt-4 text-gray-700">
+        Don’t have an account?
+        <NuxtLink
+          to="/"
+          class="text-[#6E80A4] hover:underline"
+          >Sign up</NuxtLink
+        >
+      </p>
+    </div>
   </div>
 </template>
 
