@@ -159,7 +159,8 @@
             type="text"
             aria-label="Message input"
             placeholder="Message"
-            class="w-full rounded-[14px] py-3 pr-12 pl-4 border border-gray-200 outline-none focus:ring-2 focus:ring-blue-400 bg-white text-sm box-border"
+            class="w-full rounded-[14px] py-3 pr-12 pl-4 border border-gray-200 outline-none focus:ring-2 focus:ring-blue-400 bg-white text-sm box-border text-base md:text-sm"
+            style="font-size: 16px; -webkit-appearance: none; appearance: none"
             @keyup.enter="send"
           />
           <button
@@ -396,3 +397,19 @@
     },
   })
 </script>
+
+<style scoped>
+  @media (max-width: 767px) {
+    /* Prevent iOS zoom on input focus */
+    input[type='text'],
+    input[type='email'],
+    input[type='password'],
+    input[type='tel'],
+    textarea {
+      font-size: 16px !important;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+    }
+  }
+</style>
