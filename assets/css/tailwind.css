@@ -2,6 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
+html,
 body {
   font-family: 'Inter', sans-serif;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  position: fixed;
+  overscroll-behavior: none;
+}
+
+#__nuxt,
+#__layout {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Prevent horizontal scroll on mobile when input is focused */
+@media (max-width: 767px) {
+  input,
+  textarea {
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
 }

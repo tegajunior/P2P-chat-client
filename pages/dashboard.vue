@@ -1,8 +1,8 @@
 <template>
-  <div class="flex h-screen bg-[#89A7D0]">
+  <div class="flex h-screen bg-[#89A7D0] overflow-hidden">
     <!-- Main chat card -->
     <div
-      class="w-full h-full bg-white shadow-none flex overflow-hidden md:m-auto md:w-11/12 md:h-[90%] md:shadow-md"
+      class="w-full h-full bg-white shadow-none flex overflow-hidden md:m-auto md:w-11/12 md:h-[90%] md:shadow-md box-border"
     >
       <!-- Sidebar -->
       <ChatSidebar

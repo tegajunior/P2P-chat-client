@@ -44,9 +44,14 @@
 
       <button
         type="submit"
-        class="w-full bg-[#6E80A4] hover:bg-[#5B6B8A] text-white py-2 rounded transition"
+        :disabled="isLoading"
+        class="w-full bg-[#6E80A4] hover:bg-[#5B6B8A] disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-2 rounded transition flex items-center justify-center gap-2"
       >
-        Sign Up
+        <Spinner
+          v-if="isLoading"
+          color="white"
+        />
+        <span>{{ isLoading ? 'Signing up...' : 'Sign Up' }}</span>
       </button>
     </form>
 
@@ -76,11 +81,12 @@
 <script lang="ts">
   import Vue from 'vue'
   import Input from '../components/UI/Input.vue'
+  import Spinner from '../components/UI/Spinner.vue'
   import feathersClient from '../plugins/feathers'
   import { generateRandomAvatar } from '../utils/avatar'
 
   export default Vue.extend({
-    components: { Input },
+    components: { Input, Spinner },
     data() {
       return {
         form: {
@@ -92,12 +98,14 @@
         },
         message: '',
         error: '',
+        isLoading: false,
       }
     },
     methods: {
       async signUp() {
         this.message = ''
         this.error = ''
+        this.isLoading = true
 
         try {
           // Ensure socket connection
@@ -139,6 +147,7 @@
             err.message ||
             err.response?.data?.message ||
             'Failed to sign up. Try again.'
+          this.isLoading = false
         }
       },
     },

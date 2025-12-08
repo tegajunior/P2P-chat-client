@@ -26,9 +26,14 @@
 
       <button
         type="submit"
-        class="w-full bg-[#6E80A4] hover:bg-[#5B6B8A] text-white py-2 rounded transition"
+        :disabled="isLoading"
+        class="w-full bg-[#6E80A4] hover:bg-[#5B6B8A] disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-2 rounded transition flex items-center justify-center gap-2"
       >
-        Login
+        <Spinner
+          v-if="isLoading"
+          color="white"
+        />
+        <span>{{ isLoading ? 'Logging in...' : 'Login' }}</span>
       </button>
     </form>
 
@@ -58,11 +63,12 @@
 <script lang="ts">
   import Vue from 'vue'
   import Input from '../components/UI/Input.vue'
+  import Spinner from '../components/UI/Spinner.vue'
   import feathersClient, { socket } from '../plugins/feathers'
   import { generateRandomAvatar } from '../utils/avatar'
 
   export default Vue.extend({
-    components: { Input },
+    components: { Input, Spinner },
     data() {
       return {
         form: {
@@ -71,12 +77,14 @@
         },
         message: '',
         error: '',
+        isLoading: false,
       }
     },
     methods: {
       async login() {
         this.error = ''
         this.message = ''
+        this.isLoading = true
 
         try {
           // Ensure socket is connected before login
@@ -114,6 +122,7 @@
         } catch (err: any) {
           console.error('Login failed:', err)
           this.error = 'Invalid email or password.'
+          this.isLoading = false
         }
       },
     },

@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col h-full">
+  <div class="flex flex-col h-full overflow-hidden">
     <!-- Profile modal -->
     <div
       v-if="showProfile"
@@ -149,17 +149,17 @@
 
       <!-- Input (fixed at bottom) -->
       <div
-        class="fixed md:sticky bottom-0 left-0 right-0 bg-gray-50 px-3 pt-3 pb-4 border-t border-gray-200 md:border-t-0"
+        class="fixed md:sticky bottom-0 left-0 right-0 bg-gray-50 px-3 pt-3 pb-4 border-t border-gray-200 md:border-t-0 w-full md:w-auto box-border"
         style="padding-bottom: calc(1rem + env(safe-area-inset-bottom))"
       >
-        <div class="relative max-w-4xl mx-auto">
+        <div class="relative w-full md:max-w-4xl md:mx-auto">
           <input
             ref="messageInput"
             v-model="draft"
             type="text"
             aria-label="Message input"
             placeholder="Message"
-            class="w-full rounded-[14px] py-3 pr-12 pl-4 border border-gray-200 outline-none focus:ring-2 focus:ring-blue-400 bg-white text-sm"
+            class="w-full rounded-[14px] py-3 pr-12 pl-4 border border-gray-200 outline-none focus:ring-2 focus:ring-blue-400 bg-white text-sm box-border"
             @keyup.enter="send"
           />
           <button
